@@ -1,0 +1,1853 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070a10">
+  <meta name="description" content="X CORTEX Silver Protocol — секретная миссия подразделения Vinget.">
+  <title>𝕊ILVER GATE — X CORTEX Protocol</title>
+
+  <script>
+    // ==========================================
+    // SUPABASE CONFIGURATION
+    // ==========================================
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --bg: #070a10;
+      --panel: rgba(18, 25, 36, .65);
+      --panel-strong: rgba(23, 33, 47, .88);
+      --border: rgba(194, 221, 238, .13);
+      --white: #f0f6fa;
+      --muted: #8293a5;
+      --cyan: #74e6e2;
+      --silver: #d7e5ef;
+      --green: #83f5c8;
+      --danger: #ff777f;
+      --radius: 22px;
+      --mono: 'Space Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 15% 5%, rgba(52, 105, 136, .17), transparent 35%),
+        radial-gradient(ellipse at 85% 30%, rgba(40, 126, 128, .10), transparent 34%),
+        radial-gradient(ellipse at 50% 100%, rgba(82, 102, 139, .12), transparent 40%),
+        var(--bg);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .27;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, #fff 50%, transparent 100%),
+        radial-gradient(1px 1px at 80% 10%, #fff 50%, transparent 100%),
+        radial-gradient(2px 2px at 30% 70%, #b8eaff 50%, transparent 100%),
+        radial-gradient(1px 1px at 65% 80%, #fff 50%, transparent 100%),
+        radial-gradient(1px 1px at 90% 60%, #fff 50%, transparent 100%),
+        radial-gradient(1px 1px at 50% 40%, #fff 50%, transparent 100%);
+      background-size: 340px 340px;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1050px, calc(100% - 36px));
+      margin: auto;
+    }
+
+    .glass {
+      background: linear-gradient(
+        135deg,
+        rgba(255,255,255,.075),
+        rgba(255,255,255,.018)
+      );
+      border: 1px solid var(--border);
+      box-shadow:
+        0 18px 60px rgba(0,0,0,.24),
+        inset 0 1px 0 rgba(255,255,255,.07);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(7, 10, 16, .77);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .nav {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      line-height: 1.3;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 9px;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 2px;
+      margin-top: 5px;
+    }
+
+    .brand em {
+      color: var(--cyan);
+      font-style: normal;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid rgba(131,245,200,.22);
+      border-radius: 30px;
+      padding: 8px 13px;
+      color: var(--green);
+      font-size: 10px;
+      font-family: var(--mono);
+      letter-spacing: 1px;
+      background: rgba(131,245,200,.045);
+      white-space: nowrap;
+    }
+
+    .pulse {
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--green);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      50% { opacity: .35; box-shadow: 0 0 3px var(--green); }
+    }
+
+    .hero {
+      padding: 76px 0 40px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid rgba(116,230,226,.25);
+      border-radius: 30px;
+      padding: 7px 14px;
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      background: rgba(116,230,226,.055);
+      margin-bottom: 25px;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 7vw, 72px);
+      font-weight: 900;
+      letter-spacing: -3px;
+      line-height: 1.05;
+      background: linear-gradient(110deg, #fff 15%, #9cb9ca 48%, #7de8e1 80%);
+      color: transparent;
+      background-clip: text;
+      -webkit-background-clip: text;
+      filter: drop-shadow(0 0 32px rgba(116,230,226,.13));
+    }
+
+    .hero-subtitle {
+      color: #a4b4c2;
+      font-size: 14px;
+      letter-spacing: 4px;
+      margin-top: 17px;
+      font-family: var(--mono);
+    }
+
+    .hero-description {
+      max-width: 700px;
+      margin: 25px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .hero-description strong {
+      color: var(--silver);
+    }
+
+    .prize {
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 30px 0 24px;
+    }
+
+    .stat-card {
+      padding: 21px;
+      border-radius: 17px;
+    }
+
+    .stat-number {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--silver);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-family: var(--mono);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .roadmap {
+      padding: 24px;
+      border-radius: var(--radius);
+      margin-bottom: 25px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-heading .icon {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(116,230,226,.09);
+      border: 1px solid rgba(116,230,226,.17);
+      font-size: 18px;
+    }
+
+    .section-heading h2 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .section-heading p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .roadmap-track {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .roadmap-step {
+      padding: 15px 8px;
+      text-align: center;
+      background: rgba(255,255,255,.025);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 13px;
+      position: relative;
+    }
+
+    .roadmap-step.active {
+      border-color: rgba(116,230,226,.45);
+      background: rgba(116,230,226,.075);
+    }
+
+    .roadmap-step .number {
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 10px;
+      margin-bottom: 7px;
+    }
+
+    .roadmap-step strong {
+      display: block;
+      font-size: 11px;
+    }
+
+    .roadmap-step span {
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .main-panel {
+      padding: 28px;
+      border-radius: 25px;
+      margin-bottom: 24px;
+    }
+
+    .panel-title {
+      font-size: 21px;
+      font-weight: 900;
+      margin-bottom: 7px;
+    }
+
+    .panel-description {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 23px;
+    }
+
+    .field-label {
+      display: block;
+      color: #aab9c7;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      margin-bottom: 9px;
+    }
+
+    .input {
+      width: 100%;
+      background: rgba(0,0,0,.28);
+      border: 1px solid rgba(255,255,255,.12);
+      color: white;
+      border-radius: 13px;
+      padding: 15px 16px;
+      outline: none;
+      transition: .25s;
+      font-size: 14px;
+    }
+
+    .input:focus {
+      border-color: rgba(116,230,226,.65);
+      box-shadow: 0 0 0 3px rgba(116,230,226,.08);
+    }
+
+    .input::placeholder {
+      color: #647384;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 13px;
+      padding: 14px 19px;
+      font-weight: 800;
+      font-size: 12px;
+      transition: .25s;
+      color: white;
+      background: rgba(255,255,255,.07);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(116,230,226,.5);
+      box-shadow: 0 8px 25px rgba(116,230,226,.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(110deg, #d6e5ec, #79dcd8);
+      color: #071116;
+      border: none;
+      box-shadow: 0 8px 30px rgba(116,230,226,.13);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 35px rgba(116,230,226,.27);
+    }
+
+    .btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .full {
+      width: 100%;
+      margin-top: 14px;
+    }
+
+    .notice {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 12px;
+      line-height: 1.7;
+    }
+
+    .agents {
+      padding: 23px;
+      border-radius: var(--radius);
+      margin-bottom: 25px;
+    }
+
+    .agent-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .agent {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 13px;
+      background: rgba(255,255,255,.025);
+      border: 1px solid rgba(255,255,255,.055);
+      border-radius: 11px;
+      font-size: 12px;
+    }
+
+    .agent-name {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .agent-avatar {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      background: rgba(116,230,226,.1);
+      border-radius: 8px;
+    }
+
+    .agent-date {
+      color: var(--muted);
+      font-size: 10px;
+      font-family: var(--mono);
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 18px;
+      font-size: 12px;
+    }
+
+    .challenge {
+      display: none;
+      margin-bottom: 18px;
+      padding: 22px;
+      border-radius: 19px;
+      background: rgba(7,13,22,.58);
+      border: 1px solid rgba(255,255,255,.09);
+      animation: appear .5s ease;
+    }
+
+    .challenge.visible {
+      display: block;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .challenge-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .challenge-header h3 {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .module-tag {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--cyan);
+      background: rgba(116,230,226,.08);
+      border: 1px solid rgba(116,230,226,.19);
+      padding: 5px 9px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .challenge p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+      margin-bottom: 15px;
+    }
+
+    .cipher-word {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: clamp(27px, 7vw, 40px);
+      letter-spacing: 7px;
+      color: var(--silver);
+      padding: 20px;
+      border-radius: 14px;
+      background: linear-gradient(120deg, rgba(255,255,255,.07), rgba(116,230,226,.04));
+      border: 1px solid rgba(255,255,255,.1);
+      text-shadow: 0 0 25px rgba(116,230,226,.28);
+      margin-bottom: 18px;
+    }
+
+    .shift-control {
+      padding: 14px;
+      background: rgba(255,255,255,.025);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 13px;
+      margin-bottom: 17px;
+    }
+
+    .shift-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .shift-value {
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .decoded {
+      margin-top: 13px;
+      text-align: center;
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 19px;
+      letter-spacing: 3px;
+      min-height: 30px;
+    }
+
+    .digit-selectors {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .digit-box {
+      background: linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 14px;
+      padding: 12px 5px;
+      text-align: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .digit-box button {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--cyan);
+      font-size: 20px;
+      padding: 3px;
+    }
+
+    .digit-value {
+      font-family: var(--mono);
+      font-size: 29px;
+      font-weight: 700;
+      color: var(--silver);
+      text-shadow: 0 0 16px rgba(116,230,226,.2);
+    }
+
+    .digit-caption {
+      font-size: 8px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-top: 5px;
+    }
+
+    .code-hint {
+      border-left: 2px solid var(--cyan);
+      background: rgba(116,230,226,.045);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-radius: 0 10px 10px 0;
+      font-size: 11px;
+      color: #b6c8d3;
+      line-height: 1.8;
+    }
+
+    .success-message {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .success-message.success {
+      display: block;
+      color: var(--green);
+      background: rgba(131,245,200,.07);
+      border: 1px solid rgba(131,245,200,.2);
+    }
+
+    .success-message.error {
+      display: block;
+      color: var(--danger);
+      background: rgba(255,119,127,.06);
+      border: 1px solid rgba(255,119,127,.2);
+    }
+
+    .completed {
+      display: none;
+      padding: 28px;
+      border-radius: 22px;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(116,230,226,.2), transparent 60%),
+        linear-gradient(135deg, rgba(207,227,239,.13), rgba(116,230,226,.06));
+      border: 1px solid rgba(195,237,245,.35);
+      box-shadow:
+        0 0 55px rgba(116,230,226,.10),
+        inset 0 1px 0 rgba(255,255,255,.2);
+      text-align: center;
+      animation: appear .7s ease;
+    }
+
+    .completed.visible {
+      display: block;
+    }
+
+    .completed-icon {
+      font-size: 50px;
+      filter: drop-shadow(0 0 18px rgba(116,230,226,.5));
+      margin-bottom: 12px;
+    }
+
+    .completed h2 {
+      font-size: 23px;
+      font-weight: 900;
+      background: linear-gradient(100deg, #fff, #8ee8e3);
+      color: transparent;
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+
+    .fragment {
+      margin: 23px 0;
+      padding: 22px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 16px;
+      background: rgba(255,255,255,.07);
+    }
+
+    .fragment-label {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 2px;
+    }
+
+    .fragment-code {
+      font-family: var(--mono);
+      font-size: clamp(26px, 6vw, 36px);
+      font-weight: 700;
+      color: #e8ffff;
+      letter-spacing: 5px;
+      margin: 10px 0;
+      text-shadow: 0 0 25px rgba(116,230,226,.5);
+    }
+
+    .warning {
+      color: #f3d9a1;
+      font-size: 11px;
+    }
+
+    .guardian {
+      margin: 18px 0;
+      padding: 17px;
+      border-radius: 14px;
+      border: 1px solid rgba(116,230,226,.2);
+      background: rgba(0,0,0,.17);
+    }
+
+    .guardian-label {
+      color: var(--muted);
+      font-size: 9px;
+      font-family: var(--mono);
+      letter-spacing: 1.5px;
+    }
+
+    .guardian-word {
+      font-family: var(--mono);
+      color: var(--cyan);
+      font-size: 23px;
+      font-weight: 700;
+      margin-top: 7px;
+    }
+
+    .next-instruction {
+      text-align: left;
+      color: #bdcbd5;
+      font-size: 12px;
+      line-height: 1.9;
+      margin: 18px 0;
+    }
+
+    .footer {
+      padding: 32px 0 45px;
+      text-align: center;
+      color: #657587;
+      font-size: 10px;
+      font-family: var(--mono);
+      letter-spacing: 1px;
+    }
+
+    .footer strong {
+      color: #9eb4c2;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 100;
+      bottom: 25px;
+      left: 50%;
+      transform: translate(-50%, 100px);
+      opacity: 0;
+      background: rgba(21,34,44,.95);
+      color: var(--cyan);
+      border: 1px solid rgba(116,230,226,.3);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 12px;
+      box-shadow: 0 10px 35px rgba(0,0,0,.4);
+      transition: .3s;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media(max-width: 600px) {
+      .hero {
+        padding-top: 55px;
+      }
+
+      .hero h1 {
+        letter-spacing: -2px;
+      }
+
+      .hero-subtitle {
+        font-size: 10px;
+        letter-spacing: 2px;
+      }
+
+      .main-panel {
+        padding: 19px;
+      }
+
+      .roadmap {
+        padding: 15px 10px;
+      }
+
+      .roadmap-step {
+        padding: 12px 3px;
+      }
+
+      .roadmap-step strong {
+        font-size: 9px;
+      }
+
+      .roadmap-step span {
+        font-size: 8px;
+      }
+
+      .digit-selectors {
+        gap: 6px;
+      }
+
+      .digit-value {
+        font-size: 24px;
+      }
+
+      .digit-box {
+        padding: 9px 3px;
+      }
+
+      .completed {
+        padding: 20px 15px;
+      }
+
+      .status-pill {
+        font-size: 8px;
+        padding: 7px 9px;
+      }
+
+      .brand {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="container nav">
+    <div class="brand">
+      𝕏ℂ𝕆ℝ𝕋𝔼𝕏 <em>· 𝕊ILVER PROTOCOL</em>
+      <small>POWERED BY VINGET</small>
+    </div>
+
+    <div class="status-pill">
+      <span class="pulse"></span>
+      SYSTEM ONLINE
+    </div>
+  </div>
+</header>
+
+<!-- СЕКРЕТНЫЙ КЛЮЧ ЭТАПА 1.3: VORTEX-88 -->
+
+<main class="container" id="silver-app" data-silver-key="VORTEX-88">
+
+  <section class="hero">
+    <div class="eyebrow">
+      ✦ CLASSIFIED TRANSMISSION · VINGET DIVISION
+    </div>
+
+    <h1>𝕊ILVER GATE</h1>
+    <div class="hero-subtitle">THE MASTER KEY PROTOCOL</div>
+
+    <p class="hero-description">
+      Агент, ты получил доступ к секретной операции подразделения
+      <strong>Vinget</strong>. Тебе предстоит пройти четырёхступенчатый
+      квест через экосистему X CORTEX:
+      <strong>𝕊ilver Gate → BotForge → Linkbook → 𝕊ilver Vault.</strong>
+      <br><br>
+      Собери три осколка Мастер-Ключа, открой финальное хранилище
+      и стань одним из первых трёх победителей.
+      <br><br>
+      Награда для первых трёх агентов — <span class="prize">ГИПЕР-ПРИЗ</span>
+      лично от основателя проекта.
+    </p>
+  </section>
+
+  <section class="stats">
+    <div class="glass stat-card">
+      <div class="stat-number" id="participant-count">—</div>
+      <div class="stat-label">Участников в игре</div>
+    </div>
+
+    <div class="glass stat-card">
+      <div class="stat-number">03</div>
+      <div class="stat-label">Модуля первого этапа</div>
+    </div>
+  </section>
+
+  <section class="glass roadmap">
+    <div class="section-heading">
+      <div class="icon">◈</div>
+      <div>
+        <h2>Маршрут операции</h2>
+        <p>Четыре сектора единой системы</p>
+      </div>
+    </div>
+
+    <div class="roadmap-track">
+      <div class="roadmap-step active" id="route-1">
+        <div class="number">01</div>
+        <strong>Silver Gate</strong>
+        <span>Текущий сектор</span>
+      </div>
+
+      <div class="roadmap-step" id="route-2">
+        <div class="number">02</div>
+        <strong>BotForge</strong>
+        <span>Страж</span>
+      </div>
+
+      <div class="roadmap-step" id="route-3">
+        <div class="number">03</div>
+        <strong>Linkbook</strong>
+        <span>Следующий сектор</span>
+      </div>
+
+      <div class="roadmap-step" id="route-4">
+        <div class="number">04</div>
+        <strong>Silver Vault</strong>
+        <span>Финал</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="glass main-panel" id="registration-panel">
+
+    <div class="section-heading">
+      <div class="icon">⌬</div>
+      <div>
+        <h2>Идентификация агента</h2>
+        <p>Регистрация в системе Silver Protocol</p>
+      </div>
+    </div>
+
+    <div id="registration-form">
+      <label class="field-label" for="nickname">
+        Agent callsign / Никнейм
+      </label>
+
+      <input
+        id="nickname"
+        class="input"
+        type="text"
+        maxlength="32"
+        autocomplete="nickname"
+        placeholder="Например, Neo_777"
+      >
+
+      <button class="btn btn-primary full" id="register-btn">
+        🚀 Войти в протокол 𝕊ilver
+      </button>
+
+      <div class="notice">
+        Используй один и тот же никнейм во всех подразделениях Vinget.
+        Твоя регистрация будет сохранена в системе.
+      </div>
+    </div>
+
+    <div id="agent-profile" class="hidden">
+      <div class="code-hint">
+        <strong>АГЕНТ АВТОРИЗОВАН</strong><br>
+        Добро пожаловать в протокол, <span id="profile-name"></span>.
+        Твой прогресс сохранён.
+      </div>
+      <button class="btn full" id="continue-btn">
+        ⚡ Продолжить прохождение
+      </button>
+    </div>
+  </section>
+
+  <section class="glass agents">
+    <div class="section-heading">
+      <div class="icon">◉</div>
+      <div>
+        <h2>Последние агенты</h2>
+        <p>Недавно подключившиеся участники</p>
+      </div>
+    </div>
+
+    <div class="agent-list" id="agent-list">
+      <div class="empty">Синхронизация с центральным сервером...</div>
+    </div>
+  </section>
+
+  <section class="glass main-panel hidden" id="mission-panel">
+
+    <div class="section-heading">
+      <div class="icon">⌘</div>
+      <div>
+        <h2>Этап 01 — Инициализация</h2>
+        <p>Три испытания. Один Мастер-Ключ.</p>
+      </div>
+    </div>
+
+    <!-- MODULE 1.1 -->
+
+    <div class="challenge visible" id="module-1">
+
+      <div class="challenge-header">
+        <h3>◈ Дешифратор маяка</h3>
+        <span class="module-tag">MODULE 01.1</span>
+      </div>
+
+      <p>
+        Получен зашифрованный сигнал с орбитального маяка.
+        Используй линейку Цезаря, чтобы восстановить исходное слово.
+      </p>
+
+      <div class="cipher-word">СУДЛФГ</div>
+
+      <div class="shift-control">
+        <div class="shift-top">
+          <span>СДВИГ АЛФАВИТА</span>
+          <span class="shift-value" id="shift-value">+3</span>
+        </div>
+
+        <input
+          type="range"
+          id="shift-slider"
+          min="0"
+          max="5"
+          value="3"
+        >
+
+        <div class="decoded" id="decoded-word">ОРБИТА</div>
+      </div>
+
+      <label class="field-label" for="answer-1">
+        Введи расшифрованное слово
+      </label>
+
+      <input
+        class="input"
+        id="answer-1"
+        type="text"
+        placeholder="Твой ответ..."
+        autocomplete="off"
+      >
+
+      <button class="btn btn-primary full" id="check-1">
+        Проверить сигнал →
+      </button>
+
+      <div class="success-message" id="message-1"></div>
+    </div>
+
+    <!-- MODULE 1.2 -->
+
+    <div class="challenge" id="module-2">
+
+      <div class="challenge-header">
+        <h3>◈ Космическая синхронизация</h3>
+        <span class="module-tag">MODULE 01.2</span>
+      </div>
+
+      <p>
+        Следующий сигнал требует точной временной синхронизации.
+        Установи год старта корабля «Восток-1» с Юрием Гагариным.
+      </p>
+
+      <div class="code-hint">
+        Подсказка: первый полёт человека в космос состоялся в 1961 году.
+        Установи четыре цифры, используя стрелки.
+      </div>
+
+      <div class="digit-selectors">
+
+        <div class="digit-box">
+          <button type="button" data-digit="0" data-direction="up">▲</button>
+          <div class="digit-value" id="digit-0">0</div>
+          <button type="button" data-digit="0" data-direction="down">▼</button>
+          <div class="digit-caption">DIGIT 01</div>
+        </div>
+
+        <div class="digit-box">
+          <button type="button" data-digit="1" data-direction="up">▲</button>
+          <div class="digit-value" id="digit-1">0</div>
+          <button type="button" data-digit="1" data-direction="down">▼</button>
+          <div class="digit-caption">DIGIT 02</div>
+        </div>
+
+        <div class="digit-box">
+          <button type="button" data-digit="2" data-direction="up">▲</button>
+          <div class="digit-value" id="digit-2">0</div>
+          <button type="button" data-digit="2" data-direction="down">▼</button>
+          <div class="digit-caption">DIGIT 03</div>
+        </div>
+
+        <div class="digit-box">
+          <button type="button" data-digit="3" data-direction="up">▲</button>
+          <div class="digit-value" id="digit-3">0</div>
+          <button type="button" data-digit="3" data-direction="down">▼</button>
+          <div class="digit-caption">DIGIT 04</div>
+        </div>
+
+      </div>
+
+      <button class="btn btn-primary full" id="check-2">
+        Синхронизировать систему →
+      </button>
+
+      <div class="success-message" id="message-2"></div>
+    </div>
+
+    <!-- MODULE 1.3 -->
+
+    <div class="challenge" id="module-3">
+
+      <div class="challenge-header">
+        <h3>◈ Взлом оболочки</h3>
+        <span class="module-tag">MODULE 01.3</span>
+      </div>
+
+      <p>
+        Последний защитный контур скрывает ключ доступа.
+        Истина спрятана за стеклом этой страницы.
+      </p>
+
+      <div class="code-hint">
+        Открой исходный код страницы через
+        <strong>Ctrl + U</strong> или Инспектор разработчика.
+        Найди секретный ключ в HTML-комментарии или атрибутах
+        главного контейнера.
+      </div>
+
+      <label class="field-label" for="answer-3">
+        SECRET ACCESS KEY
+      </label>
+
+      <input
+        class="input"
+        id="answer-3"
+        type="text"
+        placeholder="XXXXXX-00"
+        autocomplete="off"
+      >
+
+      <button class="btn btn-primary full" id="check-3">
+        🔓 Взломать оболочку
+      </button>
+
+      <div class="success-message" id="message-3"></div>
+    </div>
+
+    <!-- REWARD -->
+
+    <div class="completed" id="reward">
+
+      <div class="completed-icon">💎</div>
+
+      <h2>ПЕРВЫЙ ЭТАП ПРОЙДЕН</h2>
+
+      <p style="color:#b4c8d4; font-size:12px; margin-top:10px;">
+        Все защитные контуры успешно преодолены.
+        Центральная система подтверждает твою квалификацию.
+      </p>
+
+      <div class="fragment">
+        <div class="fragment-label">
+          MASTER KEY · FRAGMENT 01
+        </div>
+
+        <div class="fragment-code">SLV-77</div>
+
+        <button class="btn btn-primary" id="copy-fragment">
+          📋 Скопировать осколок №1
+        </button>
+
+        <div class="warning" style="margin-top:13px;">
+          ⚠ Сохрани этот код! Он понадобится в самом финале.
+        </div>
+      </div>
+
+      <div class="guardian">
+        <div class="guardian-label">
+          SECRET WORD FOR THE GUARDIAN
+        </div>
+        <div class="guardian-word">КВАНТ-2026</div>
+      </div>
+
+      <div class="next-instruction">
+        <strong style="color:white;">Следующая миссия:</strong><br><br>
+        Теперь отправляйся в конструктор ботов
+        <strong style="color:var(--cyan);">𝕏ℂ𝕆ℝ𝕋𝔼ℕ BotForge</strong>,
+        найди бота <strong>@silver_guard</strong> и назови ему
+        секретное слово <strong style="color:var(--cyan);">КВАНТ-2026</strong>.
+        <br><br>
+        Страж проверит твой доступ и направит тебя к следующему сектору.
+      </div>
+
+      <a
+        href="https://artem-2436.github.io/bot"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary full"
+      >
+        🤖 Открыть BotForge ↗
+      </a>
+
+      <p class="notice" style="margin-top:17px;">
+        Этап 1 завершён. Осколок №1 сохранён.
+        Ожидай дальнейших инструкций от Стража.
+      </p>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <strong>𝕏ℂ𝕆ℝ𝕋𝔼𝕏 · SILVER PROTOCOL</strong>
+    <br><br>
+    VINGET DIVISION © 2026
+    <br>
+    ALL SYSTEMS OPERATIONAL
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ==========================================
+  // SUPABASE INITIALIZATION
+  // ==========================================
+
+  const supabaseConfigured =
+    SUPABASE_URL.startsWith("https://") &&
+    !SUPABASE_URL.includes("YOUR_SUPABASE") &&
+    SUPABASE_ANON_KEY.length > 20 &&
+    !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE");
+
+  let db = null;
+
+  if (supabaseConfigured && window.supabase) {
+    db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+  }
+
+  // ==========================================
+  // APPLICATION STATE
+  // ==========================================
+
+  const STORAGE_KEY = "vinget_silver_protocol_v1";
+
+  const state = {
+    nickname: null,
+    participantId: null,
+    stage: 1,
+    completed: [false, false, false],
+    digits: [0, 0, 0, 0],
+    fragment: "SLV-77"
+  };
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+      if (!saved || typeof saved !== "object") return;
+
+      state.nickname = saved.nickname || null;
+      state.participantId = saved.participantId || null;
+      state.stage = Number(saved.stage) || 1;
+
+      state.completed = Array.isArray(saved.completed) &&
+        saved.completed.length === 3
+        ? saved.completed.map(Boolean)
+        : [false, false, false];
+
+      state.fragment = saved.fragment || "SLV-77";
+    } catch (error) {
+      console.warn("Local state could not be loaded:", error);
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      nickname: state.nickname,
+      participantId: state.participantId,
+      stage: state.stage,
+      completed: state.completed,
+      fragment: state.fragment
+    }));
+  }
+
+  // ==========================================
+  // HELPERS
+  // ==========================================
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(message) {
+    const toast = $("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2600);
+  }
+
+  function showMessage(id, message, type) {
+    const element = $(id);
+    element.textContent = message;
+    element.className = "success-message " + type;
+  }
+
+  function normalize(value) {
+    return String(value || "")
+      .trim()
+      .toLocaleUpperCase("ru-RU")
+      .replace(/\s+/g, "");
+  }
+
+  function updateDigitDisplay() {
+    state.digits.forEach((value, index) => {
+      $("digit-" + index).textContent = value;
+    });
+  }
+
+  // ==========================================
+  // SUPABASE DATABASE
+  // ==========================================
+
+  async function registerInDatabase(nickname) {
+    if (!db) {
+      return {
+        success: false,
+        reason: "offline"
+      };
+    }
+
+    try {
+      const { data, error } = await db
+        .from("silver_participants")
+        .insert({
+          nickname: nickname,
+          stage: 1
+        })
+        .select("id, nickname, stage")
+        .single();
+
+      if (error) throw error;
+
+      return {
+        success: true,
+        data
+      };
+
+    } catch (error) {
+      console.error("Registration error:", error);
+
+      return {
+        success: false,
+        reason: error.message
+      };
+    }
+  }
+
+  async function updateDatabaseStage(stage) {
+    if (!db || !state.participantId) return false;
+
+    try {
+      const { error } = await db
+        .from("silver_participants")
+        .update({
+          stage: stage
+        })
+        .eq("id", state.participantId);
+
+      if (error) throw error;
+
+      return true;
+
+    } catch (error) {
+      console.error("Stage update error:", error);
+      return false;
+    }
+  }
+
+  async function loadParticipantStats() {
+    const countElement = $("participant-count");
+    const listElement = $("agent-list");
+
+    if (!db) {
+      countElement.textContent = "—";
+      listElement.innerHTML =
+        '<div class="empty">Ожидание подключения к центральной базе данных.</div>';
+      return;
+    }
+
+    try {
+      const { count, error: countError } = await db
+        .from("silver_participants")
+        .select("*", {
+          count: "exact",
+          head: true
+        });
+
+      if (countError) throw countError;
+
+      countElement.textContent = count ?? 0;
+
+      const { data, error } = await db
+        .from("silver_participants")
+        .select("nickname, created_at")
+        .order("created_at", {
+          ascending: false
+        })
+        .limit(6);
+
+      if (error) throw error;
+
+      if (!data || data.length === 0) {
+        listElement.innerHTML =
+          '<div class="empty">Пока нет зарегистрированных агентов.</div>';
+        return;
+      }
+
+      listElement.innerHTML = "";
+
+      data.forEach((agent, index) => {
+        const item = document.createElement("div");
+        item.className = "agent";
+
+        const name = document.createElement("div");
+        name.className = "agent-name";
+
+        const avatar = document.createElement("span");
+        avatar.className = "agent-avatar";
+        avatar.textContent = "◈";
+
+        const nickname = document.createElement("strong");
+        nickname.textContent = agent.nickname;
+
+        name.append(avatar, nickname);
+
+        const date = document.createElement("span");
+        date.className = "agent-date";
+
+        const parsedDate = agent.created_at
+          ? new Date(agent.created_at)
+          : null;
+
+        date.textContent =
+          parsedDate && !Number.isNaN(parsedDate.getTime())
+            ? parsedDate.toLocaleDateString("ru-RU")
+            : "AGENT";
+
+        item.append(name, date);
+        listElement.appendChild(item);
+      });
+
+    } catch (error) {
+      console.error("Statistics error:", error);
+
+      countElement.textContent = "—";
+
+      listElement.innerHTML =
+        '<div class="empty">Ошибка синхронизации. Проверь настройки Supabase.</div>';
+    }
+  }
+
+  // ==========================================
+  // REGISTRATION
+  // ==========================================
+
+  async function registerAgent() {
+    const nickname = $("nickname").value.trim();
+    const button = $("register-btn");
+
+    if (nickname.length < 2) {
+      showToast("Никнейм должен содержать минимум 2 символа.");
+      return;
+    }
+
+    if (nickname.length > 32) {
+      showToast("Максимальная длина никнейма — 32 символа.");
+      return;
+    }
+
+    if (!/^[\p{L}\p{N}_@.-]+$/u.test(nickname)) {
+      showToast("Используй буквы, цифры, _, @, . или -.");
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "⏳ Регистрация агента...";
+
+    const result = await registerInDatabase(nickname);
+
+    if (result.success) {
+      state.nickname = result.data.nickname;
+      state.participantId = result.data.id;
+      state.stage = Number(result.data.stage) || 1;
+
+      showToast("Агент успешно зарегистрирован в системе!");
+
+    } else {
+      state.nickname = nickname;
+      state.participantId = null;
+      state.stage = 1;
+
+      if (result.reason === "offline") {
+        showToast("Локальная регистрация. Supabase не настроен.");
+      } else {
+        showToast("Сервер недоступен. Прогресс сохранится локально.");
+      }
+    }
+
+    saveState();
+
+    button.disabled = false;
+    button.textContent = "🚀 Войти в протокол 𝕊ilver";
+
+    renderApplication();
+    await loadParticipantStats();
+  }
+
+  // ==========================================
+  // APPLICATION RENDERING
+  // ==========================================
+
+  function renderApplication() {
+    if (!state.nickname) {
+      $("registration-form").classList.remove("hidden");
+      $("agent-profile").classList.add("hidden");
+      $("mission-panel").classList.add("hidden");
+      return;
+    }
+
+    $("registration-form").classList.add("hidden");
+    $("agent-profile").classList.remove("hidden");
+    $("profile-name").textContent = state.nickname;
+
+    $("mission-panel").classList.remove("hidden");
+
+    if (state.completed[0]) {
+      unlockModule(2);
+    }
+
+    if (state.completed[1]) {
+      unlockModule(3);
+    }
+
+    if (state.completed.every(Boolean)) {
+      showReward();
+    }
+
+    if (state.stage >= 2 || state.completed.every(Boolean)) {
+      showReward();
+    }
+  }
+
+  function unlockModule(number) {
+    const module = $("module-" + number);
+    if (module) module.classList.add("visible");
+  }
+
+  function showReward() {
+    $("module-1").classList.remove("visible");
+    $("module-2").classList.remove("visible");
+    $("module-3").classList.remove("visible");
+
+    $("reward").classList.add("visible");
+    $("copy-fragment").textContent = "📋 Скопировать осколок №1";
+
+    state.stage = 2;
+    saveState();
+
+    $("route-1").classList.add("active");
+    $("route-2").classList.add("active");
+  }
+
+  // ==========================================
+  // MODULE 1.1 — CAESAR CIPHER
+  // ==========================================
+
+  const alphabet = [
+    "А","Б","В","Г","Д","Е","Ё","Ж","З","И",
+    "Й","К","Л","М","Н","О","П","Р","С","Т",
+    "У","Ф","Х","Ц","Ч","Ш","Щ","Ъ","Ы","Ь",
+    "Э","Ю","Я"
+  ];
+
+  const encryptedWord = "СУДЛФГ";
+
+  function decodeCaesar(text, shift) {
+    return [...text].map(letter => {
+      const index = alphabet.indexOf(letter);
+
+      if (index === -1) return letter;
+
+      const decodedIndex =
+        (index - shift + alphabet.length) % alphabet.length;
+
+      return alphabet[decodedIndex];
+    }).join("");
+  }
+
+  $("shift-slider").addEventListener("input", (event) => {
+    const shift = Number(event.target.value);
+
+    $("shift-value").textContent = "+" + shift;
+    $("decoded-word").textContent =
+      decodeCaesar(encryptedWord, shift);
+  });
+
+  function checkModule1() {
+    const answer = normalize($("answer-1").value);
+
+    if (answer !== "ОРБИТА") {
+      showMessage(
+        "message-1",
+        "✕ Неверная расшифровка. Проверь сдвиг алфавита.",
+        "error"
+      );
+      return;
+    }
+
+    state.completed[0] = true;
+    saveState();
+
+    showMessage(
+      "message-1",
+      "✓ Сигнал расшифрован. Первый защитный контур отключён!",
+      "success"
+    );
+
+    $("module-2").classList.add("visible");
+
+    setTimeout(() => {
+      $("module-2").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }, 350);
+
+    showToast("Модуль 1.1 успешно пройден!");
+  }
+
+  // ==========================================
+  // MODULE 1.2 — DIGITAL SELECTORS
+  // ==========================================
+
+  document.querySelectorAll("[data-digit]").forEach(button => {
+    button.addEventListener("click", () => {
+      const index = Number(button.dataset.digit);
+      const direction = button.dataset.direction;
+
+      if (direction === "up") {
+        state.digits[index] = (state.digits[index] + 1) % 10;
+      } else {
+        state.digits[index] =
+          (state.digits[index] + 9) % 10;
+      }
+
+      updateDigitDisplay();
+    });
+  });
+
+  function checkModule2() {
+    const combination = state.digits.join("");
+
+    if (combination !== "1961") {
+      showMessage(
+        "message-2",
+        "✕ Синхронизация отклонена. Неверный временной код.",
+        "error"
+      );
+      return;
+    }
+
+    state.completed[1] = true;
+    saveState();
+
+    showMessage(
+      "message-2",
+      "✓ Синхронизация успешна. Контур временной защиты отключён!",
+      "success"
+    );
+
+    $("module-3").classList.add("visible");
+
+    setTimeout(() => {
+      $("module-3").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }, 350);
+
+    showToast("Модуль 1.2 успешно пройден!");
+  }
+
+  // ==========================================
+  // MODULE 1.3 — SOURCE CODE KEY
+  // ==========================================
+
+  function checkModule3() {
+    const answer = normalize($("answer-3").value);
+
+    // Ключ находится в HTML-комментарии и в data-silver-key.
+    const expectedKey =
+      $("silver-app").getAttribute("data-silver-key");
+
+    if (answer !== normalize(expectedKey)) {
+      showMessage(
+        "message-3",
+        "✕ Доступ запрещён. Ключ не распознан.",
+        "error"
+      );
+      return;
+    }
+
+    state.completed[2] = true;
+    state.stage = 2;
+    saveState();
+
+    showMessage(
+      "message-3",
+      "✓ Ключ подтверждён. Все защитные контуры отключены!",
+      "success"
+    );
+
+    updateDatabaseStage(2);
+
+    setTimeout(() => {
+      showReward();
+
+      $("reward").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+
+      showToast("💎 Осколок Мастер-Ключа №1 получен!");
+    }, 700);
+  }
+
+  // ==========================================
+  // FRAGMENT COPY
+  // ==========================================
+
+  async function copyFragment() {
+    const code = state.fragment;
+
+    try {
+      await navigator.clipboard.writeText(code);
+      showToast("💎 Осколок " + code + " скопирован!");
+
+    } catch (error) {
+      const textarea = document.createElement("textarea");
+      textarea.value = code;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+
+      document.body.appendChild(textarea);
+      textarea.select();
+
+      try {
+        document.execCommand("copy");
+        showToast("💎 Осколок " + code + " скопирован!");
+      } catch (copyError) {
+        showToast("Не удалось скопировать. Код: " + code);
+      }
+
+      textarea.remove();
+    }
+  }
+
+  // ==========================================
+  // EVENTS
+  // ==========================================
+
+  $("register-btn").addEventListener("click", registerAgent);
+
+  $("nickname").addEventListener("keydown", event => {
+    if (event.key === "Enter") registerAgent();
+  });
+
+  $("continue-btn").addEventListener("click", () => {
+    $("mission-panel").scrollIntoView({
+      behavior: "smooth"
+    });
+  });
+
+  $("check-1").addEventListener("click", checkModule1);
+  $("check-2").addEventListener("click", checkModule2);
+  $("check-3").addEventListener("click", checkModule3);
+
+  $("answer-1").addEventListener("keydown", event => {
+    if (event.key === "Enter") checkModule1();
+  });
+
+  $("answer-3").addEventListener("keydown", event => {
+    if (event.key === "Enter") checkModule3();
+  });
+
+  $("copy-fragment").addEventListener("click", copyFragment);
+
+  // ==========================================
+  // STARTUP
+  // ==========================================
+
+  async function init() {
+    loadState();
+
+    updateDigitDisplay();
+    renderApplication();
+
+    await loadParticipantStats();
+
+    // Обновление статистики раз в 30 секунд.
+    if (db) {
+      setInterval(loadParticipantStats, 30000);
+    }
+
+    console.log(
+      "%c X CORTEX · SILVER PROTOCOL ",
+      "background:#101f29;color:#82eee4;padding:8px;font-weight:bold;"
+    );
+
+    console.log("Vinget Division — Silver Gate initialized.");
+  }
+
+  init();
+
+</script>
+
+</body>
+</html>
